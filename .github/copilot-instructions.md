@@ -1,0 +1,4 @@
+- Scaffold a full-stack JavaScript project with a React front end and an Express backend.
+- Include a betting slip analyzer MVP flow, match probability logic, and bet history tracking.
+- Ensure README and workspace tooling are present.
+- Use the current directory as the project root.

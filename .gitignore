@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+.env
+.vscode
+client/node_modules
+server/node_modules
+server/dist
+client/dist
