@@ -1,53 +1,77 @@
 import { AnalysisResult, MatchInput } from './models';
 
-const riskByOdds = (odds: number) => {
-  if (odds < 1.7) return 5;
-  if (odds < 2.0) return 10;
-  if (odds < 2.5) return 18;
-  return 28;
+const oddsRiskFeature = (odds: number) => {
+  if (odds < 1.7) return 20;
+  if (odds < 2.0) return 40;
+  if (odds < 2.5) return 70;
+  return 100;
 };
 
-const matchPatternScore = (match: MatchInput) => {
-  let score = 15;
+const isHighProfile = (home: string, away: string) => {
+  const pattern =
+    /city|united|real|barcelona|madrid|lakers|warriors|yankees|celtics/i;
 
-  if (match.matchType === 'cup') score += 10;
-  if (match.matchType === 'friendly') score += 5;
+  return pattern.test(home) && pattern.test(away);
+};
 
-  const bigTeamPattern = /big|city|united|real|barcelona|madrid/i;
-  const isBigMatch = bigTeamPattern.test(match.homeTeam) && bigTeamPattern.test(match.awayTeam);
-  if (isBigMatch) score += 25;
+const matchTypeRisk = (type: string) => {
+  if (type === 'friendly') return 10;
+  if (type === 'cup' || type === 'playoff' || type === 'tournament') return 25;
+  return 0;
+};
 
-  score += riskByOdds(match.odds);
-  return Math.min(Math.max(score, 10), 90);
+const computeRisk = (match: MatchInput) => {
+  let risk = 0;
+
+  risk += oddsRiskFeature(match.odds) * 0.5;
+  risk += matchTypeRisk(match.matchType);
+  risk += isHighProfile(match.homeTeam, match.awayTeam) ? 20 : 0;
+
+  return risk; // 0 - 100+
 };
 
 const buildSummary = (matches: MatchInput[]) => {
-  const bigMatches = matches.filter((match) => /big|city|united|real|barcelona|madrid/i.test(match.homeTeam) && /big|city|united|real|barcelona|madrid/i.test(match.awayTeam));
-  const mediumOvers = matches.filter((match) => match.odds >= 1.9 && match.odds <= 2.4).length;
+  const highProfile = matches.some((m) =>
+    isHighProfile(m.homeTeam, m.awayTeam)
+  );
 
-  const reasons = [];
-  if (bigMatches.length > 0) {
-    reasons.push('Big-team matchups often show medium/high-scoring unpredictability and deserve a closer look.');
+  const friendly = matches.some((m) => m.matchType === 'friendly');
+
+  const reasons: string[] = [];
+
+  if (highProfile) {
+    reasons.push('High-profile teams increase unpredictability.');
   }
-  if (mediumOvers > 0) {
-    reasons.push('Odds in the 1.9–2.4 range signal a balanced chance, often matching over/under 2.5 scenarios.');
-  }
-  if (matches.some((match) => match.matchType === 'friendly')) {
-    reasons.push('Friendly matches can be less structured, so prediction confidence decreases.');
+
+  if (friendly) {
+    reasons.push('Friendly matches are less predictable.');
   }
 
   if (reasons.length === 0) {
-    return 'This slip looks like a standard selection set. Review high-odds items carefully for added risk.';
+    return 'This slip looks balanced across different matches.';
   }
 
   return reasons.join(' ');
 };
 
 export const analyzeSlip = (matches: MatchInput[]): AnalysisResult => {
-  const values = matches.map(matchPatternScore);
-  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const score = Math.round(100 - average);
-  const risk = score <= 40 ? 'Safer' : 'Risky';
+  if (!matches.length) {
+    return {
+      score: 0,
+      risk: 'Safer',
+      summary: 'No matches provided.',
+    };
+  }
+
+  const risks = matches.map(computeRisk);
+
+  const avg = risks.reduce((a, b) => a + b, 0) / risks.length;
+
+  const score = Math.min(100, Math.round(avg));
+
+  const risk =
+    score > 60 ? 'Risky' : score > 30 ? 'Moderate' : 'Safer';
+
   return {
     score,
     risk,

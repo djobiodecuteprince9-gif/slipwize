@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, TouchableOpacity } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, Image, ScrollView } from "react-native";
 import { api } from "../api/client";
 
 interface Match {
@@ -25,21 +25,73 @@ export default function HomeScreen({ navigation }: any) {
   };
 
   return (
-    <View style={{ flex: 1, padding: 20 }}>
-      <Text style={{ fontSize: 24, marginBottom: 20 }}>⚽ Live Matches</Text>
-
-      <FlatList
-        data={matches}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={{ padding: 10, borderBottomWidth: 1, borderBottomColor: '#ccc' }}
-            onPress={() => navigation.navigate("Match", { match: item })}
-          >
-            <Text>{item.home} vs {item.away}</Text>
-          </TouchableOpacity>
-        )}
-      />
-    </View>
+    <ScrollView style={{ flex: 1, backgroundColor: "#0B1220" }}>
+      <View style={{ padding: 20 }}>
+  
+        <Text
+          style={{
+            color: "white",
+            fontSize: 32,
+            fontWeight: "bold",
+            marginTop: 40,
+          }}
+        >
+          SlipWize AI
+        </Text>
+  
+        <Text
+          style={{
+            color: "#94A3B8",
+            marginTop: 10,
+            marginBottom: 20,
+            fontSize: 16,
+          }}
+        >
+          Smart football predictions powered by AI.
+        </Text>
+  
+        <Image
+          source={require("../../public/mockup-preview.png")}
+          style={{
+            width: "100%",
+            height: 250,
+            resizeMode: "contain",
+            marginBottom: 30,
+          }}
+        />
+  
+        <Text
+          style={{
+            color: "white",
+            fontSize: 24,
+            fontWeight: "bold",
+            marginBottom: 20,
+          }}
+        >
+          ⚽ Live Matches
+        </Text>
+  
+        <FlatList
+          data={matches}
+          scrollEnabled={false}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={{
+                padding: 16,
+                backgroundColor: "#111827",
+                borderRadius: 12,
+                marginBottom: 12,
+              }}
+              onPress={() => navigation.navigate("Match", { match: item })}
+            >
+              <Text style={{ color: "white", fontSize: 16 }}>
+                {item.home} vs {item.away}
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+      </View>
+    </ScrollView>
   );
 }

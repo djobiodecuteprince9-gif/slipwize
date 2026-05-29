@@ -9,7 +9,7 @@ export interface MatchInput {
 
 export interface AnalysisResult {
   score: number;
-  risk: 'Safer' | 'Risky';
+  risk: 'Safer' | 'Moderate' | 'Risky';
   summary: string;
 }
 
